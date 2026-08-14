@@ -26,6 +26,8 @@ export default class StillePlugin extends Plugin {
 	statusBar: HTMLElement;
 	styleElement: HTMLElement;
 	stilleStatus: boolean = false;
+	isUpdatingParagraph: boolean = false;
+	handleStilleUpdate = this.updateActiveParagraph.bind(this);
 
 	async onload() {
 		// Load settings values
@@ -56,6 +58,13 @@ export default class StillePlugin extends Plugin {
 
 		// Add Stille specific settings tab
 		this.addSettingTab(new StilleSettingTab(this.app, this));
+
+		this.registerEvent(
+			this.app.workspace.on("editor-change", () => this.handleStilleUpdate())
+		);
+		this.registerEvent(
+			this.app.workspace.on("active-leaf-change", () => this.handleStilleUpdate())
+		);
 
 		this.stilleStatus = true;
 
@@ -104,13 +113,118 @@ export default class StillePlugin extends Plugin {
 		}
 
 		this.updateStyles();
+		this.startParagraphTracking();
 	}
 
 	removeStyleFromView() {
+		this.stopParagraphTracking();
 		if (this.styleElement) {
 			this.styleElement.remove();
 			document.body.removeClass("StilleStyle");
 			document.body.removeClass("StilleUnfocusTitle");
+		}
+	}
+
+	startParagraphTracking() {
+		document.addEventListener("selectionchange", this.handleStilleUpdate);
+		document.addEventListener("keyup", this.handleStilleUpdate);
+		document.addEventListener("mouseup", this.handleStilleUpdate);
+		setTimeout(() => this.handleStilleUpdate(), 50);
+	}
+
+	stopParagraphTracking() {
+		document.removeEventListener("selectionchange", this.handleStilleUpdate);
+		document.removeEventListener("keyup", this.handleStilleUpdate);
+		document.removeEventListener("mouseup", this.handleStilleUpdate);
+		document.querySelectorAll(".stille-active-paragraph").forEach((el) => {
+			el.classList.remove("stille-active-paragraph");
+		});
+	}
+
+	updateActiveParagraph() {
+		if (
+			this.isUpdatingParagraph ||
+			!this.stilleStatus ||
+			!document.body.classList.contains("StilleStyle")
+		)
+			return;
+		this.isUpdatingParagraph = true;
+
+		try {
+			const activeLines = document.querySelectorAll(
+				".cm-editor .cm-line.cm-active"
+			);
+			const previousActive = document.querySelectorAll(
+				".stille-active-paragraph"
+			);
+
+			const newActiveElements = new Set<Element>();
+
+			const isBoundary = (el: Element | null): boolean => {
+				if (!el) return true;
+				if (!el.classList.contains("cm-line")) return false;
+				if (
+					el.classList.contains("HyperMD-header") ||
+					el.classList.contains("cm-header")
+				)
+					return true;
+				const text = el.textContent ? el.textContent.trim() : "";
+				const hasWidgets = el.querySelector(
+					".math, .cm-widgetBuffer, .cm-embed-block, img, svg"
+				);
+				return text === "" && !hasWidgets;
+			};
+
+			activeLines.forEach((activeLine) => {
+				newActiveElements.add(activeLine);
+
+				let curr = activeLine.previousElementSibling;
+				while (curr) {
+					if (isBoundary(curr)) break;
+					newActiveElements.add(curr);
+					curr = curr.previousElementSibling;
+				}
+
+				curr = activeLine.nextElementSibling;
+				while (curr) {
+					if (isBoundary(curr)) break;
+					newActiveElements.add(curr);
+					curr = curr.nextElementSibling;
+				}
+			});
+
+			const focusedEmbeds = document.querySelectorAll(
+				".cm-editor .cm-embed-block:focus-within, .cm-editor .math-block:focus-within, .cm-editor .internal-embed:focus-within"
+			);
+			focusedEmbeds.forEach((embed) => {
+				newActiveElements.add(embed);
+				let curr = embed.previousElementSibling;
+				while (curr) {
+					if (isBoundary(curr)) break;
+					newActiveElements.add(curr);
+					curr = curr.previousElementSibling;
+				}
+				curr = embed.nextElementSibling;
+				while (curr) {
+					if (isBoundary(curr)) break;
+					newActiveElements.add(curr);
+					curr = curr.nextElementSibling;
+				}
+			});
+
+			previousActive.forEach((el) => {
+				if (!newActiveElements.has(el)) {
+					el.classList.remove("stille-active-paragraph");
+				}
+			});
+
+			newActiveElements.forEach((el) => {
+				if (!el.classList.contains("stille-active-paragraph")) {
+					el.classList.add("stille-active-paragraph");
+				}
+			});
+		} finally {
+			this.isUpdatingParagraph = false;
 		}
 	}
 

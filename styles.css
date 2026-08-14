@@ -1,28 +1,53 @@
 /* Any line that isn't focused on, reduce opacity */
-body.StilleStyle .cm-editor.cm-focused .cm-line:not(.cm-active) {
+body.StilleStyle .cm-editor.cm-focused .cm-line:not(.stille-active-paragraph):not(.cm-active) {
 	opacity: var(--unfocusedLevel);
 }
 
 /* If the editor does not have focus, then reduce opacity of contents of editor */
-body.StilleStyle .cm-editor:not(.cm-focused) .cm-line {
+body.StilleStyle .cm-editor:not(.cm-focused) .cm-line:not(.stille-active-paragraph) {
 	opacity: var(--unfocusedLevel);
 }
 
 body.StilleStyle .cm-editor .metadata-container {
-	opacity:var(--unfocusedLevel);
-}
-
-body.StilleStyle .cm-editor .internal-embed,
-body.StilleStyle .cm-editor .cm-embed-block {
 	opacity: var(--unfocusedLevel);
 }
 
-body.StilleStyle .cm-editor .cm-active {
-	opacity: 1;
+/* Unfocused embeds, math blocks, and widgets */
+body.StilleStyle .cm-editor .internal-embed:not(.stille-active-paragraph),
+body.StilleStyle .cm-editor .cm-embed-block:not(.stille-active-paragraph),
+body.StilleStyle .cm-editor .math:not(.stille-active-paragraph),
+body.StilleStyle .cm-editor .math-block:not(.stille-active-paragraph),
+body.StilleStyle .cm-editor .math-inline:not(.stille-active-paragraph),
+body.StilleStyle .cm-editor .cm-math-widget:not(.stille-active-paragraph) {
+	opacity: var(--unfocusedLevel);
 }
 
-body.StilleStyle.is-mobile .cm-editor .cm-active {
-	opacity: 1;
+/* Focused / Active lines & Active Paragraph Elements */
+body.StilleStyle .cm-editor .cm-active,
+body.StilleStyle .cm-editor .stille-active-paragraph,
+body.StilleStyle .cm-editor .stille-active-paragraph .internal-embed,
+body.StilleStyle .cm-editor .stille-active-paragraph .cm-embed-block,
+body.StilleStyle .cm-editor .stille-active-paragraph .math,
+body.StilleStyle .cm-editor .stille-active-paragraph .math-block,
+body.StilleStyle .cm-editor .stille-active-paragraph .math-inline,
+body.StilleStyle .cm-editor .stille-active-paragraph .cm-math-widget,
+body.StilleStyle .cm-editor .stille-active-paragraph .MathJax,
+body.StilleStyle .cm-editor .stille-active-paragraph .katex,
+body.StilleStyle .cm-editor .cm-active .internal-embed,
+body.StilleStyle .cm-editor .cm-active .cm-embed-block,
+body.StilleStyle .cm-editor .cm-active .math,
+body.StilleStyle .cm-editor .cm-active .math-block,
+body.StilleStyle .cm-editor .cm-active .math-inline,
+body.StilleStyle .cm-editor .cm-active .cm-math-widget,
+body.StilleStyle .cm-editor .cm-embed-block:focus-within,
+body.StilleStyle .cm-editor .math-block:focus-within,
+body.StilleStyle .cm-editor .math:focus-within {
+	opacity: 1 !important;
+}
+
+body.StilleStyle.is-mobile .cm-editor .cm-active,
+body.StilleStyle.is-mobile .cm-editor .stille-active-paragraph {
+	opacity: 1 !important;
 }
 
 body.StilleUnfocusTitle .view-header-title {
@@ -42,3 +67,4 @@ body.StilleUnfocusTitle .inline-title {
 body.StilleUnfocusTitle .inline-title:focus-within {
 	opacity: 1;
 }
+
