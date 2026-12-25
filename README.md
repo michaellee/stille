@@ -23,14 +23,21 @@ You can install Stille from within Obsidian by going to `Settings > Community pl
 - Clone repository
 - Run `npm i` to install dependencies
 - Run `npm run dev`
+- Run `npm run lint` to check the code against Obsidian's plugin guidelines
 
 ## To install from repo
 
 - Follow steps above in "To develop" section
 - Instead of running `npm run dev`, you want to run `npm run build`
-- Create a folder in your vault's `.obsidian/plugins` folder called "stille"
-- Then copy and paste the `main.js`, `manifest.json` and `styles.css` files into the new stille folder
+- Create a folder in your vault's `.obsidian/plugins` folder called "obsidian-stille"
+- Then copy and paste the `main.js`, `manifest.json` and `styles.css` files into the new folder
 - Activate community plugins by turning off safe mode under settings and you should now see the option to turn on Stille
+
+## To release
+
+- Run `npm version patch` (or `minor` / `major`)
+- Run `git push --follow-tags`
+- GitHub Actions builds the plugin and creates a draft release. Add release notes and publish it
 
 ## Acknowledgement
 
