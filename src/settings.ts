@@ -10,12 +10,14 @@ export interface StillePluginSettings {
 	unfocusedLevel: number;
 	statusBarLabel: boolean;
 	unfocusTitle: boolean;
+	startOn: boolean;
 }
 
 export const DEFAULT_SETTINGS: StillePluginSettings = {
 	unfocusedLevel: 0.3,
 	statusBarLabel: true,
 	unfocusTitle: false,
+	startOn: false,
 };
 
 export function isValidOpacity(value: unknown): value is number {
@@ -35,6 +37,10 @@ const STATUS_BAR_LABEL = {
 const DIM_TITLE = {
 	name: "Dim title",
 	desc: "Dim the title of the note when Stille is on.",
+};
+const START_ON = {
+	name: "Start with Stille on",
+	desc: "Turn Stille on automatically when Obsidian starts.",
 };
 
 export class StilleSettingTab extends PluginSettingTab {
@@ -69,6 +75,10 @@ export class StilleSettingTab extends PluginSettingTab {
 			{
 				...DIM_TITLE,
 				control: { type: "toggle", key: "unfocusTitle" },
+			},
+			{
+				...START_ON,
+				control: { type: "toggle", key: "startOn" },
 			},
 			{ name: this.aboutName(), desc: this.aboutDescription() },
 		];
@@ -126,6 +136,16 @@ export class StilleSettingTab extends PluginSettingTab {
 						settings.unfocusTitle = value;
 						await this.saveAndRefresh();
 					})
+			);
+
+		new Setting(containerEl)
+			.setName(START_ON.name)
+			.setDesc(START_ON.desc)
+			.addToggle((toggle) =>
+				toggle.setValue(settings.startOn).onChange(async (value) => {
+					settings.startOn = value;
+					await this.saveAndRefresh();
+				})
 			);
 
 		new Setting(containerEl)

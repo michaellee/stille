@@ -13,11 +13,11 @@ const moonIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
 export default class StillePlugin extends Plugin {
 	settings!: StillePluginSettings;
 	statusBar: HTMLElement | null = null;
-	// Stille always starts off
 	stilleStatus = false;
 
 	async onload() {
 		await this.loadSettings();
+		this.stilleStatus = this.settings.startOn;
 
 		// Add Stille toggle to ribbon
 		addIcon("stille-moon", moonIcon);

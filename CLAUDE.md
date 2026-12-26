@@ -32,7 +32,7 @@ To dim another element, add a selector under `body.StilleStyle` in `styles.css`.
 
 ## Behavior to know about
 
-- Stille always starts off. The on/off state is not persisted.
+- Stille starts off unless the "Start with Stille on" setting (`startOn`) is enabled. Toggling Stille does not change that setting, and the last on/off state is not persisted.
 - When the editor loses focus, all of its lines dim, including the active one.
 - Hiding the status bar label removes the element; showing it again creates a new one.
 
