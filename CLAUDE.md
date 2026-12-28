@@ -28,7 +28,7 @@ To dim another element, add a selector under `body.StilleStyle` in `styles.css`.
 
 `StillePlugin.toggleStille()` is the single on/off switch, used by the ribbon icon and the command. `refresh()` makes the classes, variable and status bar match the current status and settings; call it after changing either.
 
-`StilleSettingTab` defines the settings twice: `getSettingDefinitions()` for Obsidian 1.13.0 and later, and `display()` as the fallback for older versions. Change both together.
+`StilleSettingTab` defines the settings in `getSettingDefinitions()`, which needs Obsidian 1.13.0 or later (the `minAppVersion`).
 
 ## Behavior to know about
 
