@@ -25,14 +25,13 @@ export default class StillePlugin extends Plugin {
 			this.toggleStille();
 		});
 
-		// Add Stille toggle shortcut
+		// Add Stille toggle command
 		this.addCommand({
 			id: "toggleStille",
 			name: "Toggle",
 			callback: () => {
 				this.toggleStille();
 			},
-			hotkeys: [{ modifiers: ["Mod", "Shift"], key: "S" }],
 		});
 
 		this.addSettingTab(new StilleSettingTab(this.app, this));
